@@ -1,26 +1,29 @@
 package com.sergiofah.payroll.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "relatorio_financeiro_exec")
-public class FinancialReport {
-    @Id
-    @Column(name = "execution_id", nullable = false)
-    private Long id;
+@AllArgsConstructor
+public class PayrollSheet {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "execution_id", nullable = false)
+    private Long execution_id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "funcionario_id", nullable = false)
     private Employee employee;
 
-    @Id
     @Column(name = "competencia_ano", nullable = false)
     private Integer year;
 
-    @Id
     @Column(name = "competencia_mes", nullable = false)
     private Integer month;
 
@@ -36,3 +39,5 @@ public class FinancialReport {
     @Column(name = "detalhe", columnDefinition = "jsonb", nullable = false)
     private String detail;
 }
+
+

@@ -1,8 +1,9 @@
 package com.sergiofah.payroll.model;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
-
+@Data
 @Entity
 @Table(name = "rubricas")
 public class Rubric {

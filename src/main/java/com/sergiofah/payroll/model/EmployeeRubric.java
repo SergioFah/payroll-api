@@ -1,31 +1,37 @@
 package com.sergiofah.payroll.model;
 
 import jakarta.persistence.*;
+import lombok.Data;
+
 import java.math.BigDecimal;
 
+@Data
 @Entity
 @Table(name = "funcionario_rubrica")
 public class EmployeeRubric {
+
     @Id
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    public Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "funcionario_id", nullable = false)
-    private Employee employee;
+    public Employee employee;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "rubrica_id", nullable = false)
-    private Rubric rubric;
+    public Rubric rubric;
 
     @Column(name = "competencia_ano", nullable = false)
-    private Integer year;
+    public Integer year;
 
     @Column(name = "competencia_mes", nullable = false)
-    private Integer month;
+    public Integer month;
 
     @Column(name = "valor", nullable = false, precision = 14, scale = 2)
-    private BigDecimal value;
+    public BigDecimal amount;
 
     @Column(name = "status", length = 20)
-    private String status = "ATIVO";
+    public String status = "ATIVO";
 }
+
