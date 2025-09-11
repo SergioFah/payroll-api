@@ -1,7 +1,7 @@
 package com.sergiofah.payroll.batch;
 
-import com.sergiofah.payroll.model.EmployeeRubric;
-import com.sergiofah.payroll.model.PayrollSheet;
+import com.sergiofah.payroll.entity.EmployeeRubric;
+import com.sergiofah.payroll.model.PayrollConsolidated;
 import com.sergiofah.payroll.repository.EmployeeRubricRepository;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
@@ -11,18 +11,14 @@ import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.item.data.RepositoryItemReader;
 import org.springframework.batch.item.data.builder.RepositoryItemReaderBuilder;
-import org.springframework.batch.item.file.FlatFileItemWriter;
-import org.springframework.batch.item.file.builder.FlatFileItemWriterBuilder;
-import org.springframework.batch.item.file.transform.BeanWrapperFieldExtractor;
-import org.springframework.batch.item.file.transform.DelimitedLineAggregator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.data.domain.Sort;
 import org.springframework.transaction.PlatformTransactionManager;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,20 +28,19 @@ public class PayrollStepConfig {
     @Autowired
     private EmployeeRubricRepository employeeRubricRepository;
 
-    @Value("${output.file.path:employee_rubrics.csv}")
+    @Value("${output.file.path}")
     private String outputFilePath;
+
+    private final Map<String, PayrollConsolidated> globalConsolidated = new HashMap<>();
 
     @Bean
     @StepScope
-    public RepositoryItemReader<EmployeeRubric> employeeRubricItemReader(
-            @Value("#{jobParameters['month']}") Integer month,
-            @Value("#{jobParameters['year']}") Integer year) {
+    public RepositoryItemReader<EmployeeRubric> employeeRubricItemReader() {
 
         RepositoryItemReader items = new RepositoryItemReaderBuilder<EmployeeRubric>()
                 .name("employeeRubricItemReader")
                 .repository(employeeRubricRepository)
-                .methodName("findByMonthAndYear")
-                .arguments(month, year)
+                .methodName("findAll")
                 .pageSize(10)
                 .sorts(Map.of("employee.id", Sort.Direction.ASC))
                 .build();
@@ -53,60 +48,68 @@ public class PayrollStepConfig {
         return items;
     }
 
+    @Bean
+    public ItemWriter<EmployeeRubric> consolidatedWriter() {
+        return items -> {
+            for (EmployeeRubric item : items) {
+                String key = item.getEmployee().getRegistration();
 
-    //TODO LÓGICA PARA AGREGAR OS VALORES NOS LOGS
-//    @Bean
-//    @StepScope
-//    public ItemProcessor<EmployeeRubric, PayrollSheet> employeeRubricItemProcessor(
-//            @Value("#{jobParameters['month']}") Integer month,
-//            @Value("#{jobParameters['year']}") Integer year,
-//            @Value("#{jobExecution.executionId}") Long executionId) {
-//
-//        Map<Long, PayrollSheet> accumulator = new HashMap<>();
-//
-//        return employeeRubric -> {
-//            Long employeeId = employeeRubric.getEmployee().getId();
-//
-//            PayrollSheet sheet = accumulator.computeIfAbsent(
-//                    employeeId,
-//                    id -> new PayrollSheet(
-//                            employeeRubric.getEmployee(),
-//                            year,
-//                            month,
-//                            executionId
-//                    )
-//            );
-//
-//            if ("V".equals(employeeRubric.getRubric().getType())) {
-//                sheet.addCredit(employeeRubric.getAmount());
-//            } else if ("D".equals(employeeRubric.getRubric().getType())) {
-//                sheet.addDebit(employeeRubric.getAmount());
-//            }
-//
-//            return sheet;
-//        };
-//    }
+                PayrollConsolidated c = globalConsolidated.computeIfAbsent(key, k -> {
+                    PayrollConsolidated pc = new PayrollConsolidated();
+                    pc.setRegistration(item.getEmployee().getRegistration());
+                    pc.setMonth(item.getMonth());
+                    pc.setYear(item.getYear());
+                    pc.setTotalVantagens(BigDecimal.ZERO);
+                    pc.setTotalDescontos(BigDecimal.ZERO);
+                    pc.setDetalhes("{}");
+                    return pc;
+                });
+
+                if ("V".equals(item.getRubric().getType())) {
+                    c.setTotalVantagens(c.getTotalVantagens().add(item.getAmount()));
+                } else if ("D".equals(item.getRubric().getType())) {
+                    c.setTotalDescontos(c.getTotalDescontos().add(item.getAmount()));
+                }
+
+                String detalhes = c.getDetalhes().replace("}", "");
+                if (detalhes.equals("{")) {
+                    detalhes += item.getRubric().getCode() + ": " + item.getAmount() + "}";
+                } else {
+                    detalhes += ", " + item.getRubric().getCode() + ": " + item.getAmount() + "}";
+                }
+                c.setDetalhes(detalhes);
+            }
+        };
+    }
 
 
     @Bean
-    public ItemWriter<EmployeeRubric> employeeRubricWriter() {
-        return items -> {
-            for (EmployeeRubric item : items) {
-                System.out.println(item);
+    @StepScope
+    public ItemProcessor<EmployeeRubric, EmployeeRubric> employeeRubricItemProcessor(
+            @Value("#{jobParameters['month']}") Integer month,
+            @Value("#{jobParameters['year']}") Integer year) {
+
+        return item -> {
+            if (item.getMonth().equals(month) && item.getYear().equals(year)) {
+                return item;
             }
+            return null;
         };
     }
 
     @Bean
     public Step csvStep(JobRepository jobRepository,
                         PlatformTransactionManager transactionManager,
+                        ItemProcessor<EmployeeRubric, EmployeeRubric> employeeRubricItemProcessor,
                         RepositoryItemReader<EmployeeRubric> employeeRubricItemReader,
-                        ItemWriter<EmployeeRubric> employeeRubricWriter) {
+                        ItemWriter<EmployeeRubric> consolidatedWriter) {
 
         return new StepBuilder("csvStep", jobRepository)
                 .<EmployeeRubric, EmployeeRubric>chunk(10, transactionManager)
                 .reader(employeeRubricItemReader)
-                .writer(employeeRubricWriter)
+                .processor(employeeRubricItemProcessor)
+                .writer(consolidatedWriter)
+                .listener(new CsvStepListener(globalConsolidated, outputFilePath))
                 .build();
     }
 }

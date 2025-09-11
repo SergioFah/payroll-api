@@ -1,4 +1,4 @@
-package com.sergiofah.payroll.model;
+package com.sergiofah.payroll.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
