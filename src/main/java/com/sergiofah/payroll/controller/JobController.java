@@ -1,17 +1,13 @@
 package com.sergiofah.payroll.controller;
 
-import com.sergiofah.payroll.entity.PayrollSheet;
-import com.sergiofah.payroll.repository.PayrollSheetRepository;
 import com.sergiofah.payroll.service.PayrollJobService;
 import org.springframework.batch.core.*;
 import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/processamentos")
