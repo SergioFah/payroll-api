@@ -13,8 +13,8 @@ import java.util.Random;
 
 public class CsvStepListener implements StepExecutionListener {
 
-
     private final Map<String, PayrollConsolidated> globalConsolidated;
+
     private String outputFilePath;
 
     public CsvStepListener(Map<String, PayrollConsolidated> globalConsolidated,String outputFilePath) {

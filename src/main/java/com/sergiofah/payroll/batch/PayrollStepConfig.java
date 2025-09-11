@@ -49,6 +49,22 @@ public class PayrollStepConfig {
         return items;
     }
 
+
+    @Bean
+    @StepScope
+    public ItemProcessor<EmployeeRubric, EmployeeRubric> employeeRubricItemProcessor(
+            @Value("#{jobParameters['month']}") Integer month,
+            @Value("#{jobParameters['year']}") Integer year) {
+
+        return item -> {
+            if (item.getMonth().equals(month) && item.getYear().equals(year)) {
+                return item;
+            }
+            return null;
+        };
+    }
+
+
     @Bean
     public ItemWriter<EmployeeRubric> consolidatedWriter() {
         return items -> {
@@ -82,21 +98,6 @@ public class PayrollStepConfig {
                 }
                 c.setDetails(detalhes);
             }
-        };
-    }
-
-
-    @Bean
-    @StepScope
-    public ItemProcessor<EmployeeRubric, EmployeeRubric> employeeRubricItemProcessor(
-            @Value("#{jobParameters['month']}") Integer month,
-            @Value("#{jobParameters['year']}") Integer year) {
-
-        return item -> {
-            if (item.getMonth().equals(month) && item.getYear().equals(year)) {
-                return item;
-            }
-            return null;
         };
     }
 
