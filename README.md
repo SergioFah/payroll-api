@@ -62,7 +62,8 @@ Adicione o token no header `Authorization: Bearer <TOKEN>` para as requisições
 
 ### 6. Conferir resultado completo (modo TABLE)
 - **Método**: GET
-- **URL**: `http://localhost:8080/api/processamentos/relatorios/1`
+- **URL**: `http://localhost:8080/api/processamentos/relatorios/{ID}`
+- Substitua `{ID}` pelo ID do job retornado.
 
 ## Observações
 - Todos os arquivos `.csv` gerados serão salvos na pasta `/output/` dentro do projeto.

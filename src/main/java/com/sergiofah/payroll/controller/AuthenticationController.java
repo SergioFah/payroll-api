@@ -1,4 +1,4 @@
-package com.sergiofah.payroll.config;
+package com.sergiofah.payroll.controller;
 
 import com.sergiofah.payroll.entity.User;
 import com.sergiofah.payroll.model.AuthenticationDTO;
