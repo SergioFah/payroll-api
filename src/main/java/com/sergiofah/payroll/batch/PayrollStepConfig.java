@@ -53,32 +53,34 @@ public class PayrollStepConfig {
     public ItemWriter<EmployeeRubric> consolidatedWriter() {
         return items -> {
             for (EmployeeRubric item : items) {
-                String key = item.getEmployee().getRegistration();
+                String key = item.getEmployee().getRegistration()
+                        + "_" + item.getMonth()
+                        + "_" + item.getYear();
 
                 PayrollConsolidated c = globalConsolidated.computeIfAbsent(key, k -> {
                     PayrollConsolidated pc = new PayrollConsolidated();
                     pc.setRegistration(item.getEmployee().getRegistration());
                     pc.setMonth(item.getMonth());
                     pc.setYear(item.getYear());
-                    pc.setTotalVantagens(BigDecimal.ZERO);
-                    pc.setTotalDescontos(BigDecimal.ZERO);
-                    pc.setDetalhes("{}");
+                    pc.setTotalAdvantages(BigDecimal.ZERO);
+                    pc.setTotalDiscounts(BigDecimal.ZERO);
+                    pc.setDetails("{}");
                     return pc;
                 });
 
                 if ("V".equals(item.getRubric().getType())) {
-                    c.setTotalVantagens(c.getTotalVantagens().add(item.getAmount()));
+                    c.setTotalAdvantages(c.getTotalAdvantages().add(item.getAmount()));
                 } else if ("D".equals(item.getRubric().getType())) {
-                    c.setTotalDescontos(c.getTotalDescontos().add(item.getAmount()));
+                    c.setTotalDiscounts(c.getTotalDiscounts().add(item.getAmount()));
                 }
 
-                String detalhes = c.getDetalhes().replace("}", "");
+                String detalhes = c.getDetails().replace("}", "");
                 if (detalhes.equals("{")) {
                     detalhes += item.getRubric().getCode() + ": " + item.getAmount() + "}";
                 } else {
                     detalhes += ", " + item.getRubric().getCode() + ": " + item.getAmount() + "}";
                 }
-                c.setDetalhes(detalhes);
+                c.setDetails(detalhes);
             }
         };
     }

@@ -15,7 +15,7 @@ public class PayrollConsolidated {
     private String registration;
     private Integer month;
     private Integer year;
-    private BigDecimal totalVantagens;
-    private BigDecimal totalDescontos;
-    private String detalhes;
+    private BigDecimal totalAdvantages;
+    private BigDecimal totalDiscounts;
+    private String details;
 }

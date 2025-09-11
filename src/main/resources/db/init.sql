@@ -1,4 +1,4 @@
--= Tabelas para o Spring Batch =-
+--= Tabelas para o Spring Batch ==-
 CREATE TABLE BATCH_JOB_INSTANCE  (
   JOB_INSTANCE_ID BIGINT  NOT NULL PRIMARY KEY ,
   VERSION BIGINT ,

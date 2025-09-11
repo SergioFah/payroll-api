@@ -40,7 +40,7 @@ public class DbStepListener implements StepExecutionListener {
                 Employee employee = employeeRepository.findByRegistration(c.getRegistration())
                         .orElseThrow(() -> new RuntimeException("Funcionário não encontrado: " + c.getRegistration()));
 
-                BigDecimal netValue = c.getTotalVantagens().subtract(c.getTotalDescontos());
+                BigDecimal netValue = c.getTotalAdvantages().subtract(c.getTotalDiscounts());
 
                 PayrollSheet sheet = new PayrollSheet(
                         null,
@@ -48,10 +48,10 @@ public class DbStepListener implements StepExecutionListener {
                         employee,
                         c.getYear(),
                         c.getMonth(),
-                        c.getTotalVantagens(),
-                        c.getTotalDescontos(),
+                        c.getTotalAdvantages(),
+                        c.getTotalDiscounts(),
                         netValue,
-                        c.getDetalhes()
+                        c.getDetails()
                 );
 
                 payrollSheetRepository.save(sheet);

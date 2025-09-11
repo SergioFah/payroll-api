@@ -4,12 +4,10 @@ import com.sergiofah.payroll.model.PayrollConsolidated;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.StepExecution;
 import org.springframework.batch.core.StepExecutionListener;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.math.BigDecimal;
-import java.sql.SQLOutput;
 import java.util.Map;
 import java.util.Random;
 
@@ -37,16 +35,16 @@ public class CsvStepListener implements StepExecutionListener {
             pw.println("Matrícula,Mês,Ano,Total de vantagens,Total de descontos,Total líquido,Detalhes");
 
             for (PayrollConsolidated c : globalConsolidated.values()) {
-                BigDecimal totalLiquido = c.getTotalVantagens().subtract(c.getTotalDescontos());
+                BigDecimal totalLiquido = c.getTotalAdvantages().subtract(c.getTotalDiscounts());
 
                 pw.printf("%s,%d,%d,%.2f,%.2f,%.2f,%s%n",
                         c.getRegistration(),
                         c.getMonth(),
                         c.getYear(),
-                        c.getTotalVantagens(),
-                        c.getTotalDescontos(),
+                        c.getTotalAdvantages(),
+                        c.getTotalDiscounts(),
                         totalLiquido,
-                        "\"" + c.getDetalhes() + "\"");
+                        "\"" + c.getDetails() + "\"");
             }
         } catch (Exception e) {
             e.printStackTrace();
