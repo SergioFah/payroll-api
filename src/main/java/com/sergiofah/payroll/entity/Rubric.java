@@ -17,5 +17,5 @@ public class Rubric {
     private String description;
 
     @Column(name = "tipo", nullable = false, length = 1)
-    private String type; // V = Vantagem, D = Desconto
+    private String type;
 }

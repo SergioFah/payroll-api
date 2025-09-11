@@ -2,6 +2,8 @@ package com.sergiofah.payroll.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 
@@ -15,7 +17,7 @@ public class PayrollSheet {
     private Long id;
 
     @Column(name = "execution_id", nullable = false)
-    private Long execution_id;
+    private Long executionId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "funcionario_id", nullable = false)
@@ -36,8 +38,8 @@ public class PayrollSheet {
     @Column(name = "liquido", nullable = false, precision = 14, scale = 2)
     private BigDecimal netValue;
 
-    @Column(name = "detalhe", columnDefinition = "jsonb", nullable = false)
-    private String detail;
+    @Column(name = "detalhe", nullable = false)
+    private String details;
 }
 
 

@@ -2,7 +2,9 @@ package com.sergiofah.payroll.batch;
 
 import com.sergiofah.payroll.entity.EmployeeRubric;
 import com.sergiofah.payroll.model.PayrollConsolidated;
+import com.sergiofah.payroll.repository.EmployeeRepository;
 import com.sergiofah.payroll.repository.EmployeeRubricRepository;
+import com.sergiofah.payroll.repository.PayrollSheetRepository;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.repository.JobRepository;
@@ -32,7 +34,6 @@ public class PayrollStepConfig {
     private String outputFilePath;
 
     private final Map<String, PayrollConsolidated> globalConsolidated = new HashMap<>();
-
     @Bean
     @StepScope
     public RepositoryItemReader<EmployeeRubric> employeeRubricItemReader() {
@@ -110,6 +111,24 @@ public class PayrollStepConfig {
                 .processor(employeeRubricItemProcessor)
                 .writer(consolidatedWriter)
                 .listener(new CsvStepListener(globalConsolidated, outputFilePath))
+                .build();
+    }
+
+    @Bean
+    public Step dbStep(JobRepository jobRepository,
+                        PlatformTransactionManager transactionManager,
+                        ItemProcessor<EmployeeRubric, EmployeeRubric> employeeRubricItemProcessor,
+                        RepositoryItemReader<EmployeeRubric> employeeRubricItemReader,
+                        ItemWriter<EmployeeRubric> consolidatedWriter,
+                        PayrollSheetRepository payrollSheetRepository,
+                        EmployeeRepository employeeRepository) {
+
+        return new StepBuilder("dbStep", jobRepository)
+                .<EmployeeRubric, EmployeeRubric>chunk(10, transactionManager)
+                .reader(employeeRubricItemReader)
+                .processor(employeeRubricItemProcessor)
+                .writer(consolidatedWriter)
+                .listener(new DbStepListener(globalConsolidated, payrollSheetRepository, employeeRepository))
                 .build();
     }
 }
