@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: payroll
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  payroll-app:
+    build: .
+    environment:
+      DB_URL: postgres:5432/payroll
+      DB_USERNAME: postgres
+      DB_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./output:/tmp
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
