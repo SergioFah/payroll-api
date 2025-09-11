@@ -17,6 +17,7 @@ services:
       DB_URL: postgres:5432/payroll
       DB_USERNAME: postgres
       DB_PASSWORD: admin
+      JWT_SECRET: password
     ports:
       - "8080:8080"
     volumes:
