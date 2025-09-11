@@ -26,9 +26,6 @@ public class JobController {
     @Autowired
     private JobExplorer jobExplorer;
 
-    @Autowired
-    private PayrollSheetRepository payrollSheetRepository;
-
     public JobController(PayrollJobService payrollJobService) {
         this.payrollJobService = payrollJobService;
     }
@@ -60,12 +57,6 @@ public class JobController {
             return ResponseEntity.ok("Relatório ainda em processamento...");
         }
 
-        List<PayrollSheet> sheets = payrollSheetRepository.findAllByExecutionId(executionId);
-
-        if (sheets.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Nenhuma folha encontrada para esse ID: " + executionId);
-        }
-
-        return ResponseEntity.ok(sheets);
+        return payrollJobService.findPayrollJob(executionId);
     }
 }
