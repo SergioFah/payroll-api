@@ -2,14 +2,18 @@ package com.sergiofah.payroll.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 
+@Data
 @Entity
-@Table(name = "relatorio_financeiro_exec")
 @AllArgsConstructor
+@NoArgsConstructor
+@Table(name = "relatorio_financeiro_exec")
 public class PayrollSheet {
 
     @Id
@@ -19,7 +23,7 @@ public class PayrollSheet {
     @Column(name = "execution_id", nullable = false)
     private Long executionId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "funcionario_id", nullable = false)
     private Employee employee;
 
@@ -41,5 +45,4 @@ public class PayrollSheet {
     @Column(name = "detalhe", nullable = false)
     private String details;
 }
-
 

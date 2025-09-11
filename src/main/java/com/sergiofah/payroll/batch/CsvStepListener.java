@@ -37,7 +37,7 @@ public class CsvStepListener implements StepExecutionListener {
             for (PayrollConsolidated c : globalConsolidated.values()) {
                 BigDecimal totalLiquido = c.getTotalAdvantages().subtract(c.getTotalDiscounts());
 
-                pw.printf("%s,%d,%d,%.2f,%.2f,%.2f,%s%n",
+                pw.printf("%s,%d,%d,%s,%s,%s,%s%n",
                         c.getRegistration(),
                         c.getMonth(),
                         c.getYear(),

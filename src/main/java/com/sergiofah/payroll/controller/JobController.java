@@ -1,17 +1,16 @@
 package com.sergiofah.payroll.controller;
 
+import com.sergiofah.payroll.entity.PayrollSheet;
 import com.sergiofah.payroll.repository.PayrollSheetRepository;
 import com.sergiofah.payroll.service.PayrollJobService;
 import org.springframework.batch.core.*;
 import org.springframework.batch.core.explore.JobExplorer;
 import org.springframework.batch.core.launch.JobLauncher;
-import org.springframework.batch.core.repository.JobInstanceAlreadyCompleteException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Comparator;
 import java.util.List;
 
 @RestController
@@ -61,6 +60,12 @@ public class JobController {
             return ResponseEntity.ok("Relatório ainda em processamento...");
         }
 
-        return ResponseEntity.ok(payrollSheetRepository.findByExecutionId(executionId).orElseThrow(() -> new RuntimeException("Não foi possível encontrar um relatório com este id.")));
+        List<PayrollSheet> sheets = payrollSheetRepository.findAllByExecutionId(executionId);
+
+        if (sheets.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Nenhuma folha encontrada para esse ID: " + executionId);
+        }
+
+        return ResponseEntity.ok(sheets);
     }
 }
