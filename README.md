@@ -38,7 +38,7 @@
 
 ### 2. Realizar login
 - **Método**: POST
-- **URL**: `http://localhost:8080/auth/usuarios`
+- **URL**: `http://localhost:8080/auth/login`
 - **Body**:
   ```json
   {
