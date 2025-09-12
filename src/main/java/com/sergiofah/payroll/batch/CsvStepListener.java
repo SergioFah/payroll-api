@@ -24,6 +24,7 @@ public class CsvStepListener implements StepExecutionListener {
 
     @Override
     public void beforeStep(StepExecution stepExecution) {
+        globalConsolidated.clear();
         System.out.println("Iniciando salvamento do arquivo .csv...");
     }
 

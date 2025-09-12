@@ -28,6 +28,7 @@ public class DbStepListener implements StepExecutionListener {
 
     @Override
     public void beforeStep(StepExecution stepExecution) {
+        globalConsolidated.clear();
         System.out.println("Iniciando persistência no banco...");
     }
 
